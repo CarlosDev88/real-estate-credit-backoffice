@@ -46,7 +46,7 @@ Contado en `master` el **19 de noviembre de 2026**:
 | [09 · Calidad](09-calidad.md) | Estrategia de pruebas, números reales, CI con reporte en el PR, contrato verificado, la regla de colores y lo que el CI no cubre. | ✅ |
 | [10 · Operación local](10-operacion-local.md) | Cómo correrlo: la demo en un comando, el recorrido sugerido por rol, los dos modos, puertos, comandos útiles y problemas comunes. | ✅ |
 | [11 · Cómo se construyó](11-como-se-construyo.md) | El método: specs cerradas, agentes en paralelo, revisión, el CI como filtro y los errores reales que se atraparon. | ✅ |
-| [12 · Auditorías](12-auditorias.md) | Las auditorías de seguridad, performance del front y carga del backend: qué se encontró y cómo se solucionó. | 🔄 Seguridad ✅ (21 hallazgos con su causa, solución, verificación y PR). Performance y carga, en preparación |
+| [12 · Auditorías](12-auditorias.md) | Auditoría de seguridad, resultados de rendimiento del frontend y alcance de las mediciones. | [Seguridad](../SEGURIDAD.md) y [rendimiento del frontend](../PERFORMANCE.md) |
 | [ADR](../adr/README.md) | 15 registros de decisiones de arquitectura, cada uno con contexto, opciones, decisión y consecuencias. | ✅ |
 
 ## Documentación de referencia
@@ -66,7 +66,7 @@ Estos documentos son la especificación original. La guía los resume y los enla
 | [Seguridad](../SEGURIDAD.md) y [sus fases](../seguridad/hallazgos.md) | El informe de la auditoría de seguridad: alcance, método, modelo de amenazas, controles, matriz de acceso y cada hallazgo con su estado. |
 | [Design system](../DESIGN-SYSTEM.md) | Umbral: qué trae, de dónde salen los tokens, sus reglas y cómo agregar un componente. |
 | [Storybook publicado](https://carlosdev88.github.io/real-estate-credit-backoffice/) y [referencia de la API](https://carlosdev88.github.io/real-estate-credit-backoffice/api/) | En GitHub Pages, estáticos y de solo lectura: los componentes de Umbral y el contrato en Redoc, con buscador, ejemplos, errores y permisos. |
-| `docs/PERFORMANCE.md` | *(en curso, por otro equipo de trabajo; se enlazará aquí cuando esté en `master`)* |
+| [Rendimiento del frontend](../PERFORMANCE.md) | Mediciones antes y después, cambios aplicados y presupuestos de CI. |
 
 ## Convenciones de esta guía
 
