@@ -1,149 +1,96 @@
 # Real Estate Credit Backoffice
 
-[![Backend CI](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/backend.yml/badge.svg)](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/backend.yml)
-[![Frontend CI](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/frontend.yml/badge.svg)](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/frontend.yml)
+**Un backoffice de crédito hipotecario y un portal para compradores de vivienda en Colombia.**
 
-MVP that manages Colombian real-estate credit applications. It has two faces: an internal operations backoffice and a buyer self-service portal, covering clients, opportunities, credit applications, documents, manual bank filings, bank responses, notifications, reports, and commissions.
+[![CI del backend](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/backend.yml/badge.svg)](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/backend.yml)
+[![CI del frontend](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/frontend.yml/badge.svg)](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/frontend.yml)
 
-This repository is a monorepo: the Django API, the frontend, the API contract between them, the design system, and the functional documentation live together.
+[Arquitectura](#arquitectura) · [Pruebas](#pruebas) · [Seguridad](#auditoría-de-seguridad) · [Rendimiento](#auditoría-de-rendimiento) · [Arranque local](#arranque-local)
 
-**Full project guide (in Spanish):** [`docs/guia/00-indice.md`](docs/guia/00-indice.md) — product, business rules, architecture, system design, data model, the 16 modules, flows, frontend, quality, how it was built, and 15 architecture decision records.
+## Del prospecto al desembolso
 
-## Project Status
+El asesor abre una solicitud a partir de una oportunidad y prepara el expediente. El comprador entra con un enlace de un solo uso, completa sus datos y carga documentos desde el celular. El asesor revisa el expediente, lo radica manualmente ante el banco y registra cada respuesta. Si el banco devuelve el trámite, las observaciones quedan asociadas a los documentos que deben corregirse. Al registrar un desembolso, el sistema puede liquidar las comisiones del asesor y del broker.
 
-> Last updated: November 18, 2026. The project runs locally and in CI; there is no deployment.
+| Espacio de trabajo | Qué permite hacer |
+| --- | --- |
+| **Backoffice** | Gestionar clientes y oportunidades, revisar expedientes, registrar radicaciones, organizar tareas y consultar reportes. |
+| **Portal del comprador** | Aceptar consentimientos, aportar datos financieros y del inmueble, cargar documentos y consultar avisos. |
+| **Administración** | Configurar usuarios, constructoras, proyectos, productos bancarios, requisitos documentales y transiciones del flujo. |
+| **Broker y comisiones** | Consultar prospectos y solicitudes según el rol, configurar planes, revisar liquidaciones y registrar pagos. |
 
-[![Storybook](https://img.shields.io/badge/Storybook-Umbral-FF4785?logo=storybook&logoColor=white)](https://carlosdev88.github.io/real-estate-credit-backoffice/)
-[![API reference](https://img.shields.io/badge/API_reference-Redoc-6BA539?logo=openapiinitiative&logoColor=white)](https://carlosdev88.github.io/real-estate-credit-backoffice/api/)
+![Biblioteca de componentes Umbral en tema claro](docs/images/design-system-claro.png)
 
-The Umbral design system (Storybook) and the API reference (Redoc, from the contract) are published to GitHub Pages on every push to `master`; see [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md).
+La imagen muestra **Umbral**, el sistema de diseño que comparten ambas interfaces. En GitHub Pages puedes explorar los componentes y consultar el contrato de la API. [Storybook de Umbral](https://carlosdev88.github.io/real-estate-credit-backoffice/) · [Referencia de la API](https://carlosdev88.github.io/real-estate-credit-backoffice/api/)
 
-### Backend: all 16 modules merged
+## Arquitectura
 
-Django 5.2 + DRF modular monolith on PostgreSQL 16, built in the dependency order of the data model.
-
-| # | Module | What it does | Status |
-| ---: | --- | --- | --- |
-| 1 | `identity` (core) | Internal users, roles, permissions, JWT sessions in HTTP-only cookies, password reset | ✅ Merged |
-| 2 | `catalogs` | Administrable catalogs and workflow transitions per role | ✅ Merged |
-| 3 | `partners` | Construction partners, memberships, and projects | ✅ Merged |
-| 4 | `identity` (invitations) | Internal invitations, including partner memberships | ✅ Merged |
-| 5 | `crm` | Clients, addresses, opportunities, and advisor assignment | ✅ Merged |
-| 6 | `banking` | Banks, products, purposes, and bank policy rules | ✅ Merged |
-| 7 | `documents` (setup) | Document types and requirements per product and purpose | ✅ Merged |
-| 8 | `applications` | Credit applications, participants, financial profile, property, financing, status history | ✅ Merged |
-| 9 | `identity` (buyer access) | Expiring single-use magic links, buyer sessions, and consents | ✅ Merged |
-| 10 | `documents` (dossier) | Document checklist, uploads with file validation and antivirus, review, signed downloads, filing package | ✅ Merged |
-| 11 | `filings` | Manual bank filings, bank responses, returns with per-document observations, evidence | ✅ Merged |
-| 12 | `tasks` / `workday` / `activity` | Advisor "My day", manual tasks, activity timeline, and internal notes | ✅ Merged |
-| 13 | `notifications` / `idempotency` | Buyer notifications by portal and email with retries; `Idempotency-Key` on critical operations | ✅ Merged |
-| 14 | `audit` | Immutable technical audit log (PostgreSQL trigger), admin search, and retention | ✅ Merged |
-| 15 | `reporting` | Dashboard, cohort funnel, workload, bank results, applications report, CSV and async exports | ✅ Merged |
-| 16 | `commissions` | Commission plans, automatic settlement on disbursement, advisor/broker split, payouts | ✅ Merged |
-
-### Frontend: 18 of the 22 views merged
-
-Next.js 16, Ant Design 6, Tailwind 4, TanStack Query, React Hook Form + Zod, and types generated from the API contract, on the Umbral design system.
-
-| Area | Views | Status |
-| --- | --- | --- |
-| Base | Login, app shell, role-based navigation, light and dark themes | ✅ Merged |
-| Backoffice | Applications list, application workspace (data, documents and review, history), manual filing and bank responses | ✅ Merged |
-| Operations | Dashboard, My day (attention tray and tasks), reports with CSV and async exports | ✅ Merged |
-| Clients | Clients list, create and edit, client detail with opportunities, create an application from an opportunity | ✅ Merged |
-| Buyer portal | Magic-link access, consents, home, personal and financial data, property and financing, documents with mobile upload, notifications | ✅ Merged |
-| Design system | Umbral in Storybook: foundations, component library, patterns, usage guide, accessibility checks in CI | ✅ Merged |
-| Administration | Users and invitations, partners and projects, banks, products and rules, documents, catalogs and workflow | 🚧 In progress |
-| Finance and broker | Commissions, my commissions, broker workspace, opportunity actions, dossier editing | 🚧 In progress |
-
-### Quality
-
-- Every pull request runs two required CI jobs (backend and frontend), each with a report comment on the PR.
-- Backend: Ruff, mypy, migrations check, pytest with a 95% coverage minimum, and the OpenAPI contract check.
-- Frontend: ESLint, Prettier, TypeScript, Vitest with coverage, generated API types, the build, Storybook, and an accessibility check of every story; Playwright end-to-end tests with axe run locally.
-- Four security checks in the backend CI: `pip-audit` (dependencies), `gitleaks` (secrets across the whole history), `bandit` (static analysis), and that the generated access-matrix document matches its test.
-- **Security audit (November 2026):** automated scans, dynamic testing against a local copy of the API, a role access matrix that requests every API operation as each of 9 actors (2,124 cases, no access gaps), and a manual review, with about 2,500 security tests in `backend/tests/security/`. Phase A: 20 findings (0 critical, 0 high); phase B: 19 fixed and 1 accepted, plus 1 informational finding from the re-test, also fixed. Report (Spanish): [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md).
-- **Frontend performance audit (November 2026):** Lighthouse and lab Web Vitals on 13 pages, measured before and after on the same day. The dossier loads 30% less JavaScript and its mobile LCP drops from 5.1 to 3.9 s; opening "Registrar respuesta" goes from an INP of 360 to 104 ms; the dashboard no longer shifts while loading (CLS 0). A per-route bundle budget and Lighthouse CI on the public pages now block in CI. Report (Spanish): [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md).
-- Next: backend load and stress tests (k6), with their results published.
-
-## Repository Structure
-
-```text
-/
-├── backend/            # Django REST API (modular monolith, PostgreSQL)
-├── frontend/           # Next.js app: backoffice and buyer portal
-├── contracts/
-│   └── openapi.json    # API contract generated by the backend; the frontend generates its types from it
-├── design/             # Umbral design system: tokens and approved mockups
-├── docs/               # Project guide (Spanish), ADRs, requirements, data model, and API specification
-├── specs/              # Implementation tasks with their design decisions
-└── .github/workflows/  # CI: backend.yml and frontend.yml, each with a PR report comment
+```mermaid
+flowchart LR
+    Staff["Equipo de operación"] --> Web["Next.js · Backoffice y portal"]
+    Buyer["Comprador"] --> Web
+    Web -->|"/api/v1 · mismo origen"| API["Django REST Framework"]
+    API --> DB[("PostgreSQL")]
+    API -.->|genera| Contract["OpenAPI"]
+    Contract -.->|genera tipos TypeScript| Web
 ```
 
-## Quick Start
+- **Django y PostgreSQL.** El backend es un monolito modular organizado por dominios como identidad, expedientes, radicaciones y comisiones. El perfil local predeterminado guarda los documentos en disco y ejecuta los trabajos en el mismo proceso. El perfil completo añade Redis, Celery, SeaweedFS y ClamAV. [Backend y perfiles locales](backend/README.md)
+- **Next.js y Umbral.** App Router agrupa las rutas del backoffice y el portal. TanStack Query administra los datos del servidor, y Umbral unifica los componentes con Ant Design, Tailwind y tokens de diseño. [Frontend](frontend/README.md) · [Sistema de diseño](docs/DESIGN-SYSTEM.md)
+- **Contrato OpenAPI.** Django genera el contrato y el frontend deriva de él sus tipos TypeScript. CI comprueba que ambos archivos generados estén al día. [Contrato OpenAPI](contracts/openapi.json) · [Decisiones de arquitectura](docs/adr/README.md)
 
-Requirements: Docker Desktop running and Git. No local Python or Node environment is needed to run the project.
+## Pruebas
+
+| Capa | Qué se comprueba |
+| --- | --- |
+| **Backend · pytest** | Reglas del expediente y la radicación, permisos y comportamiento de la API. CI verifica también las migraciones y exige un mínimo de cobertura del 95 %. [Pruebas](backend/tests/) · [Workflow](.github/workflows/backend.yml) |
+| **Frontend · Vitest y Storybook** | Comportamiento de componentes y accesibilidad de las historias de Umbral. CI comprueba además los tipos generados y la compilación de producción. [Workflow](.github/workflows/frontend.yml) |
+| **Navegador · Playwright y axe** | Recorridos de radicación, respuestas bancarias y uso del portal del comprador. Estas pruebas se ejecutan localmente contra la aplicación. [Radicación](frontend/e2e/backoffice/filings.spec.ts) · [Portal](frontend/e2e/portal/portal.spec.ts) |
+
+Los workflows publican en cada pull request un resumen de las verificaciones y el detalle de los fallos. [Ejemplo del reporte de CI](docs/images/ci-report.png)
+
+## Auditoría de seguridad
+
+La revisión combinó análisis automatizado, pruebas dinámicas contra la API local y revisión manual. La matriz posterior a las correcciones cubrió **236 operaciones con 9 actores**, para un total de **2.124 verificaciones sin brechas de acceso detectadas en la matriz**.
+
+Entre la auditoría y la reevaluación se registraron **21 hallazgos, 20 corregidos y 1 aceptado**, sin hallazgos de severidad alta o crítica. El informe documenta el alcance, la evidencia y las correcciones, entre ellas las cookies seguras y la redirección a HTTPS en la configuración de producción. [Informe de seguridad](docs/SEGURIDAD.md) · [Matriz de acceso](docs/seguridad/03-matriz-acceso.md)
+
+## Auditoría de rendimiento
+
+La auditoría del frontend comparó mediciones de Lighthouse y Web Vitals de laboratorio en **13 páginas**. En el expediente se paralelizaron las consultas de sus secciones y se difirió la carga de pestañas y diálogos secundarios.
+
+| Medición | Antes | Después |
+| --- | ---: | ---: |
+| JavaScript inicial del expediente | 480,6 kB | **337,1 kB** (−30 %) |
+| LCP móvil del expediente | 5,14 s | **3,85 s** |
+| INP de laboratorio al abrir «Registrar respuesta» | 360 ms | **104 ms** |
+
+CI aplica presupuestos de tamaño por ruta y ejecuta comprobaciones de Lighthouse en las páginas públicas. [Metodología, hallazgos y resultados](docs/PERFORMANCE.md)
+
+## Arranque local
+
+Con Docker y Compose en ejecución, prepara la configuración desde la raíz del repositorio. En PowerShell:
 
 ```powershell
 cd backend
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+En Bash, entra en `backend/` y ejecuta `test -f .env || cp .env.example .env`.
+
+```sh
 docker compose up -d --build
 ```
 
-This starts three containers:
+Cuando la [API esté lista](http://localhost:8000/ready), carga los datos de ejemplo con `DJANGO_DEBUG=true`:
 
-| Container | Address | What it is |
-| --- | --- | --- |
-| `frontend` | http://localhost:3000 | Next.js app (production build). Open the backoffice here. |
-| `backend` | http://localhost:8000 | Django API ([health](http://localhost:8000/health), [Swagger UI](http://localhost:8000/docs)). |
-| `postgres` | `localhost:5433` | Database. |
-
-The frontend forwards `/api/v1/*` to the backend, so the browser only talks to `http://localhost:3000` (same origin: no CORS, and the session cookies stay on the frontend origin).
-
-To try it with sample data, load the demo (local only, requires `DEBUG=True`):
-
-```powershell
-docker compose exec backend python manage.py seed_demo_data
+```sh
+docker compose exec backend python manage.py seed_demo_data --new-portal-link
 ```
 
-It creates one demo user per role (`@demo.local`, password `DemoUmbral2026!`) and six months of varied data in every status, and prints the users table and a one-time buyer portal link. It can run again: it only adds what is missing. See [Demo Data](backend/README.md#demo-data); to create your own internal user, see [Test User](backend/README.md#test-user).
+Entra al [backoffice](http://localhost:3000/login) como `asesora.lucia@demo.local` con la contraseña local `DemoUmbral2026!`. Abre **Solicitudes** y elige un expediente. Para ver el portal, abre en una ventana privada el enlace que imprime el comando de datos de ejemplo. [Guía de operación local](docs/guia/10-operacion-local.md)
 
-Two ways to work:
+## Documentación
 
-- **Demo:** `docker compose up -d --build` and open http://localhost:3000.
-- **Frontend development:** `docker compose up -d postgres backend`, then `pnpm dev` in `frontend/` (the `frontend` container would take port 3000). See [Demo and Frontend Development](backend/README.md#demo-and-frontend-development).
-
-Configuration, services, commands, and module details are in [`backend/README.md`](backend/README.md).
-
-This is the **simple local mode**: the `postgres`, `backend`, and `frontend` containers. Documents are stored on disk, the shared cache lives in PostgreSQL, and antivirus scans, filing packages, and report exports run in the same process. Migrations are applied on every start.
-
-The real asynchronous architecture (Redis, SeaweedFS, a Celery worker, and ClamAV) is opt-in, with `docker compose --profile full up -d` and the "Full" block of `.env`. See [Local Modes](backend/README.md#local-modes) for both modes and what changes between them.
-
-## API Contract
-
-[`contracts/openapi.json`](contracts/openapi.json) is generated from the backend, and CI fails if it is out of date. Any pull request that changes the API must include the regenerated contract; see [OpenAPI Contract](backend/README.md#openapi-contract) for the command. The frontend regenerates its types from it (`frontend/src/lib/api/schema.d.ts`), and its CI fails if they are out of date too.
-
-## CI
-
-Every pull request runs the backend checks in [`backend.yml`](.github/workflows/backend.yml). The `Lint, types and tests` job is the required check: it fails if any check fails, and pytest warnings never block it. A single comment on the pull request, updated on every push, shows the status of each check and the details of what failed:
-
-![CI report comment on a pull request](docs/images/ci-report.png)
-
-[CI Report](backend/README.md#ci-report) explains what each status means and how to preview the report locally.
-
-The frontend has its own workflow, [`frontend.yml`](.github/workflows/frontend.yml), whose required check is `Frontend: lint, types and tests` (ESLint, Prettier, TypeScript, tests with coverage, the generated API types, the build, Storybook, and the Storybook accessibility check). It posts its own comment with the same format.
-
-## Documentation
-
-- [Guía completa del proyecto, en español](docs/guia/00-indice.md): product, business, architecture, system design, data model, modules, flows, frontend, quality, and how it was built.
-- [`docs/adr/`](docs/adr/README.md): 15 architecture decision records (context, options, decision, consequences).
-- [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md): security audit report — scope, method, threat model, controls, access matrix, and every finding with its status (Spanish).
-- [`docs/seguridad/`](docs/seguridad/): detailed results of each audit phase; [`backend/security/README.md`](backend/security/README.md): how to repeat the audit locally.
-- [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md): performance audit report — method, before and after, every finding with how it was fixed, and the CI budgets (Spanish); [`frontend/scripts/perf/README.md`](frontend/scripts/perf/README.md): how to repeat the measurement locally.
-- [`backend/README.md`](backend/README.md): backend setup, services, commands, and conventions.
-- [`frontend/README.md`](frontend/README.md): frontend setup, commands, folders, Storybook, and conventions.
-- [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md): the Umbral design system guide (Spanish) — what it has, where the tokens come from, its rules, and how to add a component. [![Storybook](https://img.shields.io/badge/Storybook-Umbral-FF4785?logo=storybook&logoColor=white)](https://carlosdev88.github.io/real-estate-credit-backoffice/)
-- [![API reference](https://img.shields.io/badge/API_reference-Redoc-6BA539?logo=openapiinitiative&logoColor=white)](https://carlosdev88.github.io/real-estate-credit-backoffice/api/): the read-only API reference generated from `contracts/openapi.json`, with search, examples, errors, and permissions.
-- [`design/README.md`](design/README.md): Umbral design system, tokens, and mockups.
-- [`docs/`](docs/): requirements, data model, ERD, PostgreSQL schema, and REST API specification.
-- [`specs/`](specs/): implementation tasks with their decisions. Older specs keep the paths that were valid when they were written (before the monorepo, backend files lived at the root).
+- [Guía del proyecto](docs/guia/00-indice.md) para conocer el dominio, los módulos y los flujos.
+- [Modelo de datos](docs/guia/05-modelo-de-datos.md) para seguir las relaciones entre clientes, solicitudes, radicaciones y liquidaciones.
+- [Decisiones de arquitectura](docs/adr/README.md) para entender las alternativas consideradas y sus consecuencias.
