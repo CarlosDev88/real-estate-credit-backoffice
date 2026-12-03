@@ -30,6 +30,12 @@ El expediente reúne los datos del comprador, del inmueble y de la financiación
 
 [Producto y roles](docs/guia/01-el-producto.md) · [Reglas de negocio](docs/guia/02-negocio.md) · [Flujos del expediente](docs/guia/07-flujos.md)
 
+## El producto en pantalla
+
+![Expediente de crédito con estado, financiación y avance documental](docs/images/demo/expediente.jpg)
+
+Capturas de la aplicación local con datos ficticios. [Bandeja de solicitudes](docs/images/demo/bandeja-solicitudes.jpg) · [Checklist documental](docs/images/demo/documentos.jpg) · [Portal del comprador](docs/images/demo/portal.jpg) · [Radicación bancaria](docs/images/demo/radicacion.jpg) · [Formulario de respuesta bancaria](docs/images/demo/registrar-respuesta-bancaria.jpg) · [Mi día](docs/images/demo/mi-dia.jpg) · [Tareas del asesor](docs/images/demo/tareas-asesor.jpg) · [Comisiones](docs/images/demo/comisiones.jpg)
+
 ## Storybook y API publicados
 
 **Explora ambos recursos desde el navegador.** GitHub Actions compila el Storybook de Umbral y genera la referencia Redoc desde el contrato OpenAPI. El workflow los publica juntos en GitHub Pages cuando cambian sus fuentes en `master` o se ejecuta manualmente. [Workflow de publicación](.github/workflows/storybook-pages.yml)
