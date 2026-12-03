@@ -1,6 +1,10 @@
 # Real Estate Credit Backoffice
 
-**Plataforma full stack para gestionar solicitudes de crédito de vivienda en Colombia, desde la primera oportunidad hasta el desembolso.**
+**Un backoffice de crédito de vivienda y un portal para compradores en Colombia.**
+
+El comprador carga sus soportes en el portal y el asesor trabaja sobre el mismo expediente. Desde el backoffice puede ver qué falta, preparar la radicación y seguir las respuestas del banco hasta el desembolso.
+
+**2.124 verificaciones de acceso a la API** · **30 % menos JavaScript inicial en el expediente** · **CI con un mínimo de cobertura del 95 % en backend**
 
 [![CI del backend](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/backend.yml/badge.svg)](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/backend.yml)
 [![CI del frontend](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/frontend.yml/badge.svg)](https://github.com/CarlosDev88/real-estate-credit-backoffice/actions/workflows/frontend.yml)
@@ -10,7 +14,31 @@
 
 **[Abrir la documentación pública de la API en GitHub Pages](https://carlosdev88.github.io/real-estate-credit-backoffice/api/)**
 
-[Qué hace el proyecto](#del-prospecto-al-desembolso) · [Storybook y API publicados](#storybook-y-api-publicados) · [Arquitectura](#arquitectura) · [Pruebas](#pruebas) · [Seguridad](#auditoría-de-seguridad) · [Rendimiento](#auditoría-de-rendimiento) · [Arranque local](#arranque-local)
+[Video y capturas](#demo-del-producto) · [Qué hace el proyecto](#del-prospecto-al-desembolso) · [Storybook y API publicados](#storybook-y-api-publicados) · [Arquitectura](#arquitectura) · [Pruebas](#pruebas) · [Seguridad](#auditoría-de-seguridad) · [Rendimiento](#auditoría-de-rendimiento) · [Arranque local](#arranque-local)
+
+## Demo del producto
+
+**[Ver la demo en YouTube (3:50)](https://youtu.be/s6NmwocUDGA)**
+
+[![Miniatura del video Crédito de vivienda en acción](docs/images/demo/miniatura-youtube.png)](https://youtu.be/s6NmwocUDGA)
+
+La demo muestra cómo el comprador carga un documento desde el portal y cómo el asesor revisa el expediente en el backoffice.
+
+![Expediente de crédito con monto, financiación, etapa y requisitos pendientes](docs/images/demo/expediente.jpg)
+
+*El resumen del expediente reúne el estado de la solicitud, las condiciones del crédito y lo que falta para poder radicarla.*
+
+| Portal del comprador | Revisión documental |
+| --- | --- |
+| [![Acceso del comprador y consentimientos](docs/images/demo/portal.jpg)](docs/images/demo/portal.jpg) | [![Checklist de documentos en el expediente](docs/images/demo/documentos.jpg)](docs/images/demo/documentos.jpg) |
+| El comprador accede a su solicitud con un enlace de un solo uso y acepta los consentimientos. | El asesor consulta los requisitos y el estado de revisión de los soportes. |
+
+| Trabajo diario del asesor | Seguimiento bancario |
+| --- | --- |
+| [![Bandeja Mi día con solicitudes priorizadas](docs/images/demo/mi-dia.jpg)](docs/images/demo/mi-dia.jpg) | [![Formulario para registrar una respuesta bancaria](docs/images/demo/registrar-respuesta-bancaria.jpg)](docs/images/demo/registrar-respuesta-bancaria.jpg) |
+| «Mi día» reúne los casos que requieren atención y su siguiente acción. | El equipo registra la respuesta del banco en la radicación correspondiente. |
+
+Las capturas usan datos ficticios. [Bandeja de solicitudes](docs/images/demo/bandeja-solicitudes.jpg) · [Tareas](docs/images/demo/tareas-asesor.jpg) · [Detalle de radicación](docs/images/demo/radicacion.jpg) · [Comisiones](docs/images/demo/comisiones.jpg)
 
 ## Del prospecto al desembolso
 
@@ -29,12 +57,6 @@ El expediente reúne los datos del comprador, del inmueble y de la financiación
 | **Administración y finanzas** | Administrar invitaciones y permisos, constructoras y proyectos, catálogos, productos y reglas bancarias, requisitos documentales y transiciones. Configurar planes de comisión, revisar liquidaciones y registrar pagos. |
 
 [Producto y roles](docs/guia/01-el-producto.md) · [Reglas de negocio](docs/guia/02-negocio.md) · [Flujos del expediente](docs/guia/07-flujos.md)
-
-## El producto en pantalla
-
-![Expediente de crédito con estado, financiación y avance documental](docs/images/demo/expediente.jpg)
-
-Capturas de la aplicación local con datos ficticios. [Bandeja de solicitudes](docs/images/demo/bandeja-solicitudes.jpg) · [Checklist documental](docs/images/demo/documentos.jpg) · [Portal del comprador](docs/images/demo/portal.jpg) · [Radicación bancaria](docs/images/demo/radicacion.jpg) · [Formulario de respuesta bancaria](docs/images/demo/registrar-respuesta-bancaria.jpg) · [Mi día](docs/images/demo/mi-dia.jpg) · [Tareas del asesor](docs/images/demo/tareas-asesor.jpg) · [Comisiones](docs/images/demo/comisiones.jpg)
 
 ## Storybook y API publicados
 
@@ -64,6 +86,17 @@ flowchart LR
 - **Django y PostgreSQL.** El backend es un monolito modular organizado por dominios como identidad, expedientes, radicaciones y comisiones. El perfil local predeterminado guarda los documentos en disco y ejecuta los trabajos en el mismo proceso. El perfil completo añade Redis, Celery, SeaweedFS y ClamAV. [Backend y perfiles locales](backend/README.md)
 - **Next.js y Umbral.** App Router agrupa las rutas del backoffice y el portal. TanStack Query administra los datos del servidor, y Umbral unifica los componentes con Ant Design, Tailwind y tokens de diseño. [Frontend](frontend/README.md) · [Sistema de diseño](docs/DESIGN-SYSTEM.md)
 - **Contrato OpenAPI.** Django genera el contrato y el frontend deriva de él sus tipos TypeScript. CI comprueba que ambos archivos generados estén al día. [Contrato OpenAPI](contracts/openapi.json) · [Decisiones de arquitectura](docs/adr/README.md)
+
+### Decisiones que sostienen el flujo
+
+| Situación | Cómo se resuelve |
+| --- | --- |
+| Dos asesores editan la misma solicitud | El control de versión con `ETag` e `If-Match` detecta una edición obsoleta antes de sobrescribir el expediente. |
+| Una operación crítica se reintenta | Los endpoints que admiten `Idempotency-Key` pueden reconocer el reintento y evitar duplicados. |
+| Distintos roles consultan la misma información | La API limita las operaciones y los datos visibles según el actor. La matriz de acceso comprueba esos límites. |
+| El expediente tarda en mostrar información útil | El frontend solicita secciones en paralelo y difiere pestañas y diálogos secundarios. Los presupuestos de CI vigilan el tamaño por ruta. |
+
+[Diseño del sistema](docs/guia/04-system-design.md) · [Modelo de datos](docs/guia/05-modelo-de-datos.md)
 
 ## Pruebas
 
